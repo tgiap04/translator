@@ -14,7 +14,7 @@ Chrome cấm content script trên một số trang. Ở đó, bấm phím tắt 
 | `file://` | Cần bật thủ công "Allow access to file URLs" trong trang extension |
 
 Với **phím tắt cố định** (`Alt+Shift+1/2`), extension hiện badge `×` báo cho bạn biết.
-Với **phím tắt tự thêm**, không báo được gì — vì không có script nào chạy để báo.
+Với **phím tắt riêng**, không báo được gì — vì không có script nào chạy để báo.
 
 ## Xung đột phím với ứng dụng web
 
@@ -44,6 +44,18 @@ Mặc định **2.000 ký tự**. Vượt ngưỡng, extension hiện cảnh bá
 
 Model on-device của Chrome nhẹ hơn các dịch vụ đám mây. Đổi lại: miễn phí, chạy offline, và text không rời khỏi máy. Đây là đánh đổi có chủ ý, ghi trong báo cáo thiết kế.
 
+## Sổ từ và ôn tập
+
+| Điều | Vì sao |
+|---|---|
+| Cửa sổ ôn hiện lên giữa lúc bạn đang gõ | Đó là cách nhắc. Bận thì bấm *Nhắc lại sau* hoặc tắt *Tự nhắc ôn tập* |
+| Giờ cố định tính theo giờ máy | Đổi múi giờ hoặc giờ mùa hè có thể lệch một mốc; mốc sau tự đúng lại |
+| Mở Chrome trễ hơn 60 phút so với mốc giờ thì lượt đó bị bỏ | Mở máy lúc 15:00 không nên bật bài ôn của 9:00 |
+| Chrome đang chạy nền mà không có cửa sổ nào (macOS) thì lượt nhắc bị bỏ | Không có cửa sổ để gắn cửa sổ ôn vào |
+| Dịch trong tab ẩn danh không lưu vào sổ, không có nút ★ | Ẩn danh dùng chung bộ nhớ với cửa sổ thường; lưu lại thì từ tra lúc ẩn danh sẽ hiện ở cửa sổ ôn |
+| Sổ từ không đồng bộ giữa các máy | `storage.sync` chỉ 100 KB, vài trăm từ là đầy. Cài đặt ôn tập thì có đồng bộ |
+| Nghĩa của một từ đơn có khi lệch | Model on-device dịch từ không kèm ngữ cảnh. Xoá từ đó ở thẻ *Sổ từ* nếu sai |
+
 ## Gói ngôn ngữ
 
-Mỗi cặp ngôn ngữ cần tải gói riêng, vài chục MB. Chrome **bắt buộc** phải có thao tác người dùng thật mới cho tải, nên việc tải chỉ làm được ở trang cài đặt — không thể tải ngầm khi bạn bấm phím tắt lần đầu.
+Mỗi chiều dịch (Anh → Việt, Việt → Anh) cần tải gói riêng, vài chục MB. Chrome **bắt buộc** phải có thao tác người dùng thật mới cho tải, nên việc tải chỉ làm được ở trang cài đặt — không thể tải ngầm khi bạn bấm phím tắt lần đầu.

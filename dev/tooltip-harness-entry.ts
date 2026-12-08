@@ -22,15 +22,16 @@ const callbacks: TooltipCallbacks = {
   onOpenOptions() {
     log('onOpenOptions() duoc goi');
   },
+  onToggleSave(sourceText, _translated, saved) {
+    log(`onToggleSave(saved=${saved})`);
+    controller.setSaved(saved ? 'unsaved' : 'saved', { ...HARNESS_META, sourceText });
+  },
 };
 
-// Harness dung danh sach co dinh — ban that lay tu cau hinh nguoi dung.
-const HARNESS_LANGS = [
-  { code: 'vi', label: 'Tieng Viet' },
-  { code: 'en', label: 'English' },
-  { code: 'ja', label: 'Nihongo' },
-];
-const controller = createTooltipController(callbacks, () => HARNESS_LANGS);
+// Harness hien chieu en->vi de nut ★ (chi co o chieu nay) hien ra o trang thai OK.
+const HARNESS_META = { source: 'en', target: 'vi' };
+
+const controller = createTooltipController(callbacks);
 
 const SAMPLE_SOURCE =
   'Đây là đoạn văn bản gốc mẫu dùng để demo tooltip dịch trực tiếp trên trang, ' +
@@ -74,7 +75,9 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-state]')) 
     const key = btn.dataset.state ?? '';
     const build = STATE_BUILDERS[key];
     if (!build) return;
-    controller.show(currentRect(), build(), { source: 'vi', target: 'en', sourceText: SAMPLE_SOURCE });
+    const meta = { ...HARNESS_META, sourceText: SAMPLE_SOURCE };
+    controller.show(currentRect(), build(), meta);
+    if (key === 'OK') controller.setSaved('unsaved', meta);
     log(`show(${key})`);
   });
 }

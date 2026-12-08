@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "Hotkey Translator",
   "version": "0.1.0",
-  "description": "Bôi đen text, bấm phím tắt, hiện bản dịch ngay tại chỗ. Dịch on-device, không gửi dữ liệu ra ngoài.",
+  "description": "Dịch Anh ↔ Việt ngay tại chỗ bằng phím tắt, lưu từ đã tra và nhắc ôn theo lịch. Dịch on-device, không gửi dữ liệu ra ngoài.",
   "minimum_chrome_version": "138",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "alarms"],
   "background": {
     "service_worker": "service-worker.js"
   },

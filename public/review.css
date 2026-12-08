@@ -1,0 +1,105 @@
+/* Cua so on tap. Token mau, .btn, .chip lay tu options.css. */
+body.review { padding: 14px 16px 24px; min-height: 100vh; }
+.app { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--fg-heading); }
+.brand img { border-radius: 6px; }
+.later { display: flex; align-items: center; gap: 4px; }
+.snooze-group {
+  display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 9px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+}
+.snooze-group svg { width: 15px; height: 15px; }
+.snooze-group select { border: none; min-height: 30px; padding: 0 4px; background: transparent; font-weight: 600; }
+
+.progress-wrap { display: flex; align-items: center; gap: 10px; }
+.progress-track { flex: 1; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.progress-bar {
+  height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 300ms var(--ease);
+}
+.progress { flex: none; font-size: 12.5px; font-weight: 650; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+.boot { margin: 48px 0; text-align: center; color: var(--fg-muted); }
+
+.quiz, .summary {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow);
+  padding: 22px 22px 18px; display: grid; gap: 16px;
+}
+.prompt-label {
+  justify-self: start; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; color: var(--accent-ink); background: var(--accent-soft);
+}
+.prompt {
+  margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em;
+  color: var(--fg-heading); overflow-wrap: anywhere;
+}
+
+.type-form { display: flex; gap: 8px; }
+.type-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 17px; color: var(--fg);
+  background: var(--surface-2); border: 1.5px solid var(--border-strong);
+  border-radius: 12px; min-height: 48px; padding: 0 14px;
+  transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
+}
+.type-form input:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--accent); background: var(--surface); }
+.type-form .btn { min-height: 48px; padding: 0 18px; border-radius: 12px; }
+
+.choices { display: grid; gap: 8px; }
+.choice {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  font: inherit; font-size: 15px; color: var(--fg); cursor: pointer;
+  background: var(--surface); border: 1.5px solid var(--border-strong);
+  border-radius: 12px; min-height: 50px; padding: 9px 14px;
+  transition: border-color var(--speed) var(--ease), background var(--speed) var(--ease), transform var(--speed) var(--ease);
+}
+.choice:hover:not(:disabled) { border-color: var(--fg-faint); background: var(--accent-soft); }
+.choice:active:not(:disabled) { transform: scale(.99); }
+.choice:focus-visible { outline: none; box-shadow: var(--ring); }
+.choice:disabled { cursor: default; }
+.choice:disabled:not(.is-right):not(.is-wrong) { opacity: .55; }
+.choice kbd { flex: none; min-width: 24px; text-align: center; }
+.choice span { flex: 1; overflow-wrap: anywhere; }
+.choice.is-right { border-color: var(--ok-strong); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.choice.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+.feedback {
+  margin: 0; min-height: 1.4em; font-weight: 650;
+  display: flex; align-items: center; gap: 8px;
+}
+.feedback svg { width: 18px; height: 18px; }
+.feedback.ok, .feedback.ng { padding: 10px 12px; border-radius: 12px; }
+.feedback.ok { color: var(--ok); background: var(--ok-soft); }
+.feedback.ng { color: var(--danger); background: var(--danger-soft); }
+
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); }
+.actions .btn { margin-top: 10px; }
+.master-btn { color: var(--ok); }
+.master-btn:hover:not(:disabled) { background: var(--ok-soft); color: var(--ok); }
+
+.summary { text-align: center; justify-items: center; padding: 32px 22px; }
+.summary-icon {
+  width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--ok-soft); color: var(--ok);
+}
+.summary-icon svg { width: 28px; height: 28px; }
+.summary-text { margin: 0; font-size: 17px; font-weight: 650; color: var(--fg-heading); }
+
+.toast {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; margin: 0 auto; max-width: 488px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 8px 8px 14px; font-size: 13px;
+  /* Luon nen toi nhu zode-kit, ca khi trang dang sang. */
+  background: #171719; color: #e8e8ea;
+  border: 1px solid #303034;
+  border-radius: 12px; box-shadow: var(--shadow);
+  animation: toast-in 200ms var(--ease);
+}
+.toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-btn { flex: none; white-space: nowrap; background: transparent; color: #f4f4f6; font-weight: 600; }
+.toast-btn:hover { background: rgb(255 255 255 / .07); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }

@@ -19,6 +19,7 @@ export function createNoopTooltip(): TooltipController {
     owns(): boolean {
       return false;
     },
+    setSaved(): void {},
   };
 }
 

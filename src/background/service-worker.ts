@@ -12,14 +12,32 @@ import type { TranslateSelectionMsg } from '../shared/messages.ts';
 import { isTrustedSender, isExtMessage } from '../shared/messages.ts';
 import { routeCommand } from './command-router.ts';
 import { showBadge, clearBadge } from './badge-notifier.ts';
+import { getReview, onReviewChanged } from '../shared/review-settings-store.ts';
+import { applySchedule, ensureSchedule, handleAlarm } from './review-scheduler.ts';
+
+async function writeDefaultConfigOnInstall(reason: string): Promise<void> {
+  if (reason !== 'install') return;
+  const existing = await chrome.storage.sync.get('cfg');
+  if (existing?.['cfg']) return;
+  await setConfig(structuredClone(DEFAULT_CONFIG));
+}
 
 chrome.runtime.onInstalled.addListener((details) => {
-  void (async () => {
-    if (details.reason !== 'install') return;
-    const existing = await chrome.storage.sync.get('cfg');
-    if (existing?.['cfg']) return;
-    await setConfig(structuredClone(DEFAULT_CONFIG));
-  })();
+  // Hai viec doc lap: loi dat lich KHONG duoc chan viec ghi cau hinh mac dinh, va nguoc lai.
+  void writeDefaultConfigOnInstall(details.reason).catch((e) => console.warn('[HT] ghi cfg mac dinh loi:', e));
+  // Ca 'install' lan 'update': ban cu chua co alarm nhac on.
+  void getReview().then(applySchedule).catch((e) => console.warn('[HT] dat lich on loi:', e));
+});
+
+// Nhac on: listener PHAI dang ky dong bo o top-level de alarm danh thuc duoc worker.
+chrome.runtime.onStartup.addListener(() => {
+  void ensureSchedule().catch((e) => console.warn('[HT] dat lich on loi:', e));
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  void handleAlarm(alarm);
+});
+onReviewChanged((s) => {
+  void applySchedule(s).catch((e) => console.warn('[HT] dat lich on loi:', e));
 });
 
 chrome.commands.onCommand.addListener((command) => {

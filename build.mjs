@@ -11,6 +11,7 @@ const OPTS = {
     'service-worker': 'src/background/service-worker.ts',
     'content-entry': 'src/content/content-entry.ts',
     'options-entry': 'src/options/options-entry.ts',
+    'review-entry': 'src/review/review-entry.ts',
   },
   outdir: 'dist',
   bundle: true,

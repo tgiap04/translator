@@ -1,12 +1,13 @@
 // Vong doi + dismiss cua tooltip. sourceText giu trong state la nguon su that
 // cho retry — KHONG doc lai Selection (user bam nut la selection co the da mat).
 
-import type { TooltipCallbacks, TooltipController, TooltipState } from '../../shared/translate-contract.ts';
+import type { SaveState, TooltipCallbacks, TooltipController, TooltipState } from '../../shared/translate-contract.ts';
 import { place } from './tooltip-position.ts';
 import { createTooltipView, measureSize, setPosition } from './tooltip-view.ts';
 import type { TooltipElements } from './tooltip-view.ts';
-import { renderState } from './tooltip-render.ts';
+import { renderSave, renderState } from './tooltip-render.ts';
 import { STRINGS } from './tooltip-strings.ts';
+import { setIconLabel } from '../../shared/svg-icons.ts';
 
 const MARGIN = 8;
 const SELECTIONCHANGE_DEBOUNCE_MS = 100;
@@ -19,19 +20,11 @@ interface Meta {
   sourceText: string;
 }
 
-export type TargetLang = { code: string; label: string };
-
-/**
- * getTargetLangs duoc tiem tu ngoai: danh sach ngon ngu dich phai den TU CAU HINH
- * cua nguoi dung, khong phai danh sach cung. Doi sang cap chua tai pack la vo nghia.
- */
-export function createTooltipController(
-  callbacks: TooltipCallbacks,
-  getTargetLangs: () => readonly TargetLang[],
-): TooltipController {
+export function createTooltipController(callbacks: TooltipCallbacks): TooltipController {
   let els: TooltipElements | null = null;
   let meta: Meta | null = null;
   let currentState: TooltipState = { kind: 'NO_SELECTION' };
+  let saveState: SaveState = 'hidden';
   let lastRect: DOMRect | null = null;
   let visible = false;
 
@@ -42,6 +35,7 @@ export function createTooltipController(
   function requestRetry(source: string, target: string, sourceText: string): void {
     meta = { source, target, sourceText };
     currentState = { kind: 'PENDING' };
+    saveState = 'hidden';
     renderCurrent();
     callbacks.onRetryWithPair(source, target, sourceText);
   }
@@ -51,13 +45,13 @@ export function createTooltipController(
     const { translated } = currentState;
     try {
       await navigator.clipboard.writeText(translated);
-      view.copyBtn.textContent = STRINGS.copiedLabel;
+      setIconLabel(view.copyBtn, 'check', STRINGS.copiedLabel);
     } catch {
-      view.copyBtn.textContent = STRINGS.copyFailedLabel;
+      setIconLabel(view.copyBtn, 'close', STRINGS.copyFailedLabel);
     }
     clearTimeout(copyResetId);
     copyResetId = setTimeout(() => {
-      view.copyBtn.textContent = STRINGS.copyLabel;
+      setIconLabel(view.copyBtn, 'copy', STRINGS.copyLabel);
     }, COPY_RESET_MS);
   }
 
@@ -66,13 +60,13 @@ export function createTooltipController(
     view.card.addEventListener('mousedown', (e) => e.preventDefault());
     view.closeBtn.addEventListener('click', () => hide());
     view.copyBtn.addEventListener('click', () => void handleCopy(view));
+    view.saveBtn.addEventListener('click', () => {
+      if (!meta || currentState.kind !== 'OK' || saveState === 'hidden') return;
+      callbacks.onToggleSave?.(meta.sourceText, currentState.translated, saveState === 'saved');
+    });
     view.swapBtn.addEventListener('click', () => {
       if (!meta) return;
       requestRetry(meta.target, meta.source, meta.sourceText);
-    });
-    view.targetSelect.addEventListener('change', () => {
-      if (!meta) return;
-      requestRetry(meta.source, view.targetSelect.value, meta.sourceText);
     });
   }
 
@@ -104,7 +98,8 @@ export function createTooltipController(
 
   function renderCurrent(): void {
     if (!els || !meta) return;
-    renderState(els, currentState, meta, getTargetLangs());
+    renderState(els, currentState, meta);
+    renderSave(els, currentState, saveState);
     reposition();
   }
 
@@ -149,6 +144,7 @@ export function createTooltipController(
     const view = ensureView();
     meta = initMeta;
     currentState = state;
+    saveState = 'hidden';
     lastRect = rect;
     visible = true;
     view.host.showPopover();
@@ -173,10 +169,17 @@ export function createTooltipController(
     els?.host.hidePopover();
   }
 
+  function setSaved(state: SaveState, forMeta: Meta): void {
+    if (!visible || !els || !meta) return;
+    if (meta.sourceText !== forMeta.sourceText || meta.source !== forMeta.source || meta.target !== forMeta.target) return;
+    saveState = state;
+    renderSave(els, currentState, saveState);
+  }
+
   function owns(node: EventTarget | null): boolean {
     if (!els || !(node instanceof Node)) return false;
     return els.host === node || els.host.contains(node);
   }
 
-  return { show, update, hide, owns };
+  return { show, update, hide, owns, setSaved };
 }

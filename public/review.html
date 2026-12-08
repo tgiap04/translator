@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ôn tập</title>
+  <!-- Dung lai token mau va nut cua trang cai dat, review.css chi them phan rieng. -->
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body class="review">
+  <main class="app">
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon-48.png" width="24" height="24" alt="">
+        <span>Ôn tập</span>
+      </div>
+      <div class="later">
+        <div class="snooze-group">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <select id="snooze-select" aria-label="Nhắc lại sau bao lâu"></select>
+          <button type="button" id="snooze-btn" class="btn btn-secondary btn-sm">Nhắc sau</button>
+        </div>
+        <button type="button" id="skip-btn" class="btn btn-icon" title="Bỏ qua lượt này" aria-label="Bỏ qua lượt này">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+      <span id="progress" class="progress"></span>
+    </div>
+
+    <p id="boot" class="boot">Đang tải…</p>
+
+    <section id="quiz" class="quiz" hidden>
+      <span id="prompt-label" class="prompt-label"></span>
+      <p id="prompt" class="prompt"></p>
+
+      <form id="type-form" class="type-form" hidden>
+        <input id="type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Gõ từ tiếng Anh…" aria-label="Từ tiếng Anh">
+        <button type="submit" class="btn btn-primary">Kiểm tra</button>
+      </form>
+
+      <div id="choices" class="choices" hidden></div>
+
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+
+      <div class="actions">
+        <button type="button" id="master-btn" class="btn btn-ghost master-btn"
+                title="Đã nhớ chắc — xoá khỏi sổ, không ôn lại nữa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Đã nhớ chắc</span>
+        </button>
+        <button type="button" id="next-btn" class="btn btn-primary" hidden>
+          <span>Tiếp</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="summary" class="summary" hidden>
+      <span class="summary-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <p id="summary-text" class="summary-text"></p>
+      <button type="button" id="close-btn" class="btn btn-primary">Đóng</button>
+    </section>
+
+    <div id="toast" class="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button type="button" id="undo-btn" class="btn btn-sm toast-btn">Hoàn tác</button>
+    </div>
+  </main>
+
+  <!-- MV3 CSP cam inline script - phai nap qua src -->
+  <script src="review-entry.js"></script>
+</body>
+</html>

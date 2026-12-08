@@ -15,6 +15,8 @@ export type HandlerDeps = {
   tooltip: TooltipController;
   provider: TranslateProvider;
   maxChars: () => number;
+  /** Goi MOT lan voi ban dich cuoi (khong phai chunk streaming). Loi/huy -> khong goi. */
+  onTranslated?: (sourceText: string, translated: string, source: string, target: string) => void;
 };
 
 export function createRequestHandler(deps: HandlerDeps) {
@@ -65,6 +67,7 @@ export function createRequestHandler(deps: HandlerDeps) {
       });
       if (ctrl.signal.aborted) return;
       deps.tooltip.update({ kind: 'OK', translated: out });
+      deps.onTranslated?.(text, out, source, target);
     } catch (err) {
       if (ctrl.signal.aborted) return; // Bi huy -> im lang, dung ke.
       const e = err as { kind?: string; message?: string; action?: string };

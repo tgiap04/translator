@@ -1,4 +1,5 @@
 // CONTRACT — dong bang sau phase 02. Ranh gioi giua tooltip (06) va engine (07).
+// 2026-12: them nut ★ luu tu (onToggleSave, setSaved) — mo rong, khong pha cai cu.
 
 export type TranslateErrorKind =
   | 'NO_API'          // Chrome < 138 hoac khong co Translator
@@ -47,12 +48,22 @@ export type TooltipCallbacks = {
   onOpenOptions: () => void;
   /** Tooltip dong -> huy viec dich nen. Khong huy la tot tai nguyen cho ket qua khong ai xem. */
   onHide?: () => void;
+  /** User bam ★. `saved` = trang thai TRUOC khi bam. */
+  onToggleSave?: (sourceText: string, translated: string, saved: boolean) => void;
 };
+
+/** 'hidden' = khong hien ★ (chieu vi->en, dang dich, loi...). */
+export type SaveState = 'hidden' | 'saved' | 'unsaved';
 
 export interface TooltipController {
   show(rect: DOMRect, state: TooltipState, meta: { source: string; target: string; sourceText: string }): void;
   update(state: TooltipState): void;
   hide(): void;
+  /**
+   * Dat trang thai ★. Bo qua neu tooltip da chuyen sang doan/chieu khac (`target` khong khop) —
+   * ket qua storage ve muon khong duoc de len tooltip moi (vd vua bam ⇄).
+   */
+  setSaved(state: SaveState, target: { source: string; target: string; sourceText: string }): void;
   /** True neu node nam trong shadow tree cua tooltip — dung de bo qua keydown cua chinh minh. */
   owns(node: EventTarget | null): boolean;
 }

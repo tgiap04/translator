@@ -3,8 +3,8 @@
 //   reports/spike-01-translator-context-decision.md
 import { getConfig, onConfigChanged } from '../shared/config-store.ts';
 import { DEFAULT_CONFIG, type AppConfig } from '../shared/config-schema.ts';
-import { languageName } from '../shared/language-catalog.ts';
 import { isTrustedSender, isTranslateSelection, type FrameAck } from '../shared/messages.ts';
+import { createVocabSaver } from './vocab-saver.ts';
 import { installHotkeyListener } from './hotkey-listener.ts';
 import { createRequestHandler } from './request-handler.ts';
 import { createTooltipController } from './tooltip/tooltip-controller.ts';
@@ -13,16 +13,6 @@ import { createTranslateProvider } from '../engine/translate-provider.ts';
 // Content script song theo vong doi trang -> giu state trong bien module la duoc
 // (khac service worker, von bi terminate bat cu luc nao).
 let cfg: AppConfig = structuredClone(DEFAULT_CONFIG);
-
-/**
- * Ngon ngu dich cho dropdown PHAI den tu cau hinh cua nguoi dung:
- * doi sang mot cap ho chua tai pack la dan ho vao loi.
- */
-function targetLangs(): ReadonlyArray<{ code: string; label: string }> {
-  const seen = new Map<string, string>();
-  for (const p of cfg.pairs) if (!seen.has(p.t)) seen.set(p.t, languageName(p.t));
-  return [...seen].map(([code, label]) => ({ code, label }));
-}
 
 const tooltip = createTooltipController(
   {
@@ -36,9 +26,13 @@ const tooltip = createTooltipController(
       // Content script khong tu mo tab duoc — phai nho service worker.
       void chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' });
     },
+    onToggleSave: (sourceText, translated, saved) => {
+      saver.toggle(sourceText, translated, saved);
+    },
   },
-  targetLangs,
 );
+
+const saver = createVocabSaver(tooltip);
 
 const provider = createTranslateProvider();
 
@@ -46,6 +40,9 @@ const handler = createRequestHandler({
   tooltip,
   provider,
   maxChars: () => cfg.max,
+  onTranslated: (sourceText, translated, source, target) => {
+    saver.afterTranslate(sourceText, translated, source, target);
+  },
 });
 
 installHotkeyListener(

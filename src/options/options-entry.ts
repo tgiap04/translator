@@ -8,6 +8,8 @@ import { fromCommandShortcut } from '../shared/hotkey-codec.ts';
 import { renderPairEditor } from './pair-editor-view.ts';
 import type { CommandEntry } from './hotkey-conflict-validator.ts';
 import { S } from './options-strings.ts';
+import { mountReviewSettings } from './review-settings-view.ts';
+import { mountVocabList } from './vocab-list-view.ts';
 
 const SAVE_DEBOUNCE_MS = 400;
 
@@ -33,7 +35,6 @@ function showUnsupportedBanner(): void {
 function setStaticStrings(): void {
   el<HTMLElement>('page-title').textContent = S.pageTitle;
   el<HTMLElement>('pairs-heading').textContent = S.pairsHeading;
-  el<HTMLElement>('add-pair-btn').textContent = S.addPairButton;
   el<HTMLElement>('commands-heading').textContent = S.commandsHeading;
   el<HTMLElement>('commands-col-name').textContent = S.commandsColName;
   el<HTMLElement>('commands-col-shortcut').textContent = S.commandsColShortcut;
@@ -76,7 +77,7 @@ function renderPairs(): void {
     el<HTMLTemplateElement>('pair-row-template'),
     currentConfig,
     rawCommands,
-    { onEdit: openEditor, onDelete: deletePair },
+    { onEdit: openEditor },
   );
 }
 
@@ -84,7 +85,7 @@ function closeEditor(): void {
   el<HTMLElement>('pair-editor').textContent = '';
 }
 
-function openEditor(pair: LangPair | null): void {
+function openEditor(pair: LangPair): void {
   if (!currentConfig) return;
   renderPairEditor(el<HTMLElement>('pair-editor'), currentConfig, commands, pair, {
     onSave: savePair,
@@ -101,16 +102,8 @@ function mutateConfig(next: AppConfig): void {
 
 function savePair(pair: LangPair): void {
   if (!currentConfig) return;
-  const exists = currentConfig.pairs.some((p) => p.id === pair.id);
-  const pairs = exists
-    ? currentConfig.pairs.map((p) => (p.id === pair.id ? pair : p))
-    : [...currentConfig.pairs, pair];
+  const pairs = currentConfig.pairs.map((p) => (p.id === pair.id ? pair : p));
   mutateConfig({ ...currentConfig, pairs });
-}
-
-function deletePair(id: string): void {
-  if (!currentConfig) return;
-  mutateConfig({ ...currentConfig, pairs: currentConfig.pairs.filter((p) => p.id !== id) });
 }
 
 function scheduleSave(cfg: AppConfig): void {
@@ -143,12 +136,12 @@ async function boot(): Promise<void> {
   el<HTMLElement>('boot').textContent = '';
   renderPairs();
 
-  el<HTMLButtonElement>('add-pair-btn').addEventListener('click', () => openEditor(null));
-
   onConfigChanged((cfg) => {
     currentConfig = cfg;
     renderPairs();
   });
+
+  await Promise.all([mountReviewSettings(), mountVocabList()]);
 }
 
 void boot();

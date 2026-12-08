@@ -10,20 +10,12 @@ export const S = {
   unsupportedBody:
     'Translator API cần Chrome 138 trở lên. Cập nhật Chrome rồi mở lại trang này.',
 
-  pairsHeading: 'Cặp ngôn ngữ',
-  addPairButton: 'Thêm cặp ngôn ngữ',
-  pairMaxReached: (max: number): string =>
-    `Đã đạt trần ${max} cặp. Xoá bớt cặp cũ trước khi thêm mới.`,
-  pairSourceLabel: 'Ngôn ngữ nguồn',
-  pairTargetLabel: 'Ngôn ngữ đích',
-  pairHotkeyLabel: 'Tổ hợp phím',
-  pairSameLanguageError: 'Ngôn ngữ nguồn và đích không được trùng nhau.',
+  pairsHeading: 'Chiều dịch',
+  pairHotkeyLabel: 'Tổ hợp phím riêng',
 
   saveButton: 'Lưu',
   cancelButton: 'Huỷ',
-  editButton: 'Sửa',
-  deleteButton: 'Xoá',
-  confirmDelete: (pairLabel: string): string => `Xoá cặp ${pairLabel}?`,
+  editButton: 'Sửa phím',
 
   captureIdle: 'Bấm để ghi tổ hợp phím',
   captureListening: 'Đang chờ bạn bấm phím… (Esc để huỷ)',
@@ -32,7 +24,7 @@ export const S = {
   hotkeyTagFixed: 'cố định',
   hotkeyTagCustom: 'riêng',
   editorLockedNote:
-    'Cặp này gắn với một phím cố định của Chrome. Phím đó đổi ở trang đổi phím của Chrome, '
+    'Chiều dịch này gắn với một phím cố định của Chrome. Phím đó đổi ở trang đổi phím của Chrome, '
     + 'nhưng bạn có thể gán thêm một tổ hợp riêng ở đây — cả hai đều dùng được.',
 
   errNoModifier: 'Cần ít nhất một phím Ctrl/Alt/Shift/Meta — gõ chữ trần sẽ đụng ngay.',
@@ -56,6 +48,26 @@ export const S = {
   errPackAborted: 'Đã huỷ tải.',
   errPackNotReadable: 'Tải hỏng, thử lại.',
   errPackUnknown: 'Lỗi không xác định khi tải gói ngôn ngữ.',
+
+  reviewSaved: 'Đã lưu',
+  minutesLabel: (m: number): string => (m % 60 === 0 ? `${m / 60} giờ` : `${m} phút`),
+  hourAria: (t: string, on: boolean): string => `${t} — ${on ? 'đang chọn, bấm để bỏ' : 'bấm để chọn'}`,
+  removeTimeAria: (t: string): string => `Bỏ mốc ${t}`,
+  atSummary: (at: readonly string[], max: number): string =>
+    `Đã chọn ${at.length}/${max} mốc: ${at.join(', ')}`,
+  atFull: (max: number): string => `Tối đa ${max} mốc. Bỏ bớt một mốc trước.`,
+  reviewSaveFailed: 'Lưu thất bại. Thử lại.',
+  reviewOpenFailed: 'Không mở được cửa sổ ôn tập.',
+  vocabCount: (n: number): string =>
+    n === 0
+      ? 'Sổ từ đang trống. Dịch Anh → Việt một từ hoặc cụm ngắn để bắt đầu.'
+      : `${n.toLocaleString('vi-VN')} từ trong sổ`,
+
+  vocabStats: (ok: number, ng: number): string => `đúng ${ok} · sai ${ng}`,
+  vocabDelete: 'Xoá',
+  vocabDeleteAria: (w: string): string => `Xoá «${w}» khỏi sổ từ`,
+  vocabMore: (n: number): string => `Còn ${n.toLocaleString('vi-VN')} từ nữa — gõ để tìm.`,
+  vocabNoMatch: 'Không có từ nào khớp.',
 
   commandsHeading: 'Phím tắt cố định',
   commandsIntroBefore:

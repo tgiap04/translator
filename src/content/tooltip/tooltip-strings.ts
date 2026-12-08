@@ -9,19 +9,14 @@ export const STRINGS = {
     'Hãy bôi đen đoạn ngắn hơn.',
   errorFallback: 'Có lỗi khi dịch. Thử lại sau.',
   swapAriaLabel: 'Đổi chiều dịch',
-  targetSelectAriaLabel: 'Chọn ngôn ngữ đích',
+  saveAriaLabel: 'Lưu vào sổ từ để ôn',
+  unsaveAriaLabel: 'Bỏ khỏi sổ từ',
   closeAriaLabel: 'Đóng tooltip dịch',
-  copyLabel: 'Copy',
+  copyLabel: 'Sao chép',
   copyAriaLabel: 'Sao chép bản dịch',
-  copiedLabel: 'Đã copy',
-  copyFailedLabel: 'Không copy được',
+  copiedLabel: 'Đã chép',
+  copyFailedLabel: 'Không chép được',
   sourceAriaLabel: 'Đoạn văn gốc',
   resultAriaLabel: 'Kết quả dịch',
 } as const;
 
-/**
- * Danh sach ngon ngu dich - DU LIEU GIA cho phase 06 (build song song, khong
- * phu thuoc engine/config that). Contract TooltipController.show/update chua
- * truyen danh sach cap ngon ngu da cau hinh; khi noi voi phase 03/04 (config
- * that), day la noi duy nhat can thay danh sach nay.
- */

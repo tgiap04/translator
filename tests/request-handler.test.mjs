@@ -171,3 +171,57 @@ test('chunk streaming cap nhat dan, chunk cua request da huy bi bo', async () =>
   assert.deepEqual(updates, ['xi', 'xin ch', 'xong']);
   dom.restore();
 });
+
+test('onTranslated goi DUNG MOT LAN voi ket qua cuoi, khong voi chunk streaming', async () => {
+  const dom = setupDom('take off');
+  const tooltip = fakeTooltip();
+  const seen = [];
+  const provider = { translate: async (_t, _s, _g, _sig, onPartial) => {
+    onPartial?.('cất');
+    onPartial?.('cất cánh');
+    return 'cất cánh';
+  } };
+  const h = createRequestHandler({
+    tooltip, provider, maxChars: () => 2000,
+    onTranslated: (...args) => seen.push(args),
+  });
+  await h.handle({ source: 'en', target: 'vi', origin: 'hotkey' });
+  assert.deepEqual(seen, [['take off', 'cất cánh', 'en', 'vi']]);
+  dom.restore();
+});
+
+test('onTranslated KHONG goi khi loi hoac khi bi huy', async () => {
+  const dom = setupDom('take off');
+  const seen = [];
+  const failing = { translate: async () => { throw Object.assign(new Error('x'), { kind: 'UNKNOWN' }); } };
+  const h1 = createRequestHandler({
+    tooltip: fakeTooltip(), provider: failing, maxChars: () => 2000, onTranslated: () => seen.push('err'),
+  });
+  await h1.handle({ source: 'en', target: 'vi', origin: 'hotkey' });
+
+  let resolve;
+  const slow = { translate: () => new Promise((r) => { resolve = r; }) };
+  const h2 = createRequestHandler({
+    tooltip: fakeTooltip(), provider: slow, maxChars: () => 2000, onTranslated: () => seen.push('aborted'),
+  });
+  const p = h2.handle({ source: 'en', target: 'vi', origin: 'hotkey' });
+  await tick();
+  h2.cancel();
+  resolve('cất cánh');
+  await p;
+  assert.deepEqual(seen, []);
+  dom.restore();
+});
+
+test('retryLast (doi chieu) cung bao onTranslated voi chieu moi', async () => {
+  const dom = setupDom('xin chào');
+  const seen = [];
+  const provider = { translate: async (t, s, g) => `${t}:${s}>${g}` };
+  const h = createRequestHandler({
+    tooltip: fakeTooltip(), provider, maxChars: () => 2000, onTranslated: (...a) => seen.push(a),
+  });
+  h.retryLast('en', 'vi', 'hello');
+  await tick();
+  assert.deepEqual(seen, [['hello', 'hello:en>vi', 'en', 'vi']]);
+  dom.restore();
+});

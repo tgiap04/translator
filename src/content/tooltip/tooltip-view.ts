@@ -5,13 +5,14 @@
 
 import { TOOLTIP_STYLES } from './tooltip-styles.ts';
 import { STRINGS } from './tooltip-strings.ts';
+import { icon, setIconLabel } from '../../shared/svg-icons.ts';
 
 export interface TooltipElements {
   readonly host: HTMLElement;
   readonly card: HTMLDivElement;
   readonly pairLabel: HTMLSpanElement;
   readonly swapBtn: HTMLButtonElement;
-  readonly targetSelect: HTMLSelectElement;
+  readonly saveBtn: HTMLButtonElement;
   readonly closeBtn: HTMLButtonElement;
   readonly sourceEl: HTMLDivElement;
   readonly bodyEl: HTMLDivElement;
@@ -37,7 +38,7 @@ function buildHeader(): {
   header: HTMLDivElement;
   pairLabel: HTMLSpanElement;
   swapBtn: HTMLButtonElement;
-  targetSelect: HTMLSelectElement;
+  saveBtn: HTMLButtonElement;
   closeBtn: HTMLButtonElement;
 } {
   const header = el('div', 'header');
@@ -47,18 +48,21 @@ function buildHeader(): {
   const swapBtn = el('button', 'swap-btn');
   swapBtn.type = 'button';
   swapBtn.setAttribute('aria-label', STRINGS.swapAriaLabel);
-  swapBtn.textContent = '⇄';
+  swapBtn.title = STRINGS.swapAriaLabel;
+  swapBtn.appendChild(icon('swap'));
 
-  const targetSelect = el('select', 'target-select');
-  targetSelect.setAttribute('aria-label', STRINGS.targetSelectAriaLabel);
+  const saveBtn = el('button', 'save-btn');
+  saveBtn.type = 'button';
+  saveBtn.hidden = true;
 
   const closeBtn = el('button', 'close-btn');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', STRINGS.closeAriaLabel);
-  closeBtn.textContent = '×';
+  closeBtn.title = STRINGS.closeAriaLabel;
+  closeBtn.appendChild(icon('close'));
 
-  header.append(pairLabel, swapBtn, targetSelect, closeBtn);
-  return { header, pairLabel, swapBtn, targetSelect, closeBtn };
+  header.append(pairLabel, saveBtn, swapBtn, closeBtn);
+  return { header, pairLabel, swapBtn, saveBtn, closeBtn };
 }
 
 function buildFooter(): { footer: HTMLDivElement; copyBtn: HTMLButtonElement } {
@@ -66,7 +70,7 @@ function buildFooter(): { footer: HTMLDivElement; copyBtn: HTMLButtonElement } {
   const copyBtn = el('button', 'copy-btn');
   copyBtn.type = 'button';
   copyBtn.setAttribute('aria-label', STRINGS.copyAriaLabel);
-  copyBtn.textContent = STRINGS.copyLabel;
+  setIconLabel(copyBtn, 'copy', STRINGS.copyLabel);
   footer.append(copyBtn);
   return { footer, copyBtn };
 }
@@ -89,7 +93,7 @@ export function createTooltipView(): TooltipElements {
 
   const card = el('div', 'card');
 
-  const { header, pairLabel, swapBtn, targetSelect, closeBtn } = buildHeader();
+  const { header, pairLabel, swapBtn, saveBtn, closeBtn } = buildHeader();
 
   const sourceEl = el('div', 'source');
   sourceEl.setAttribute('aria-label', STRINGS.sourceAriaLabel);
@@ -104,7 +108,7 @@ export function createTooltipView(): TooltipElements {
   shadow.appendChild(card);
   document.body.appendChild(host);
 
-  return { host, card, pairLabel, swapBtn, targetSelect, closeBtn, sourceEl, bodyEl, copyBtn };
+  return { host, card, pairLabel, swapBtn, saveBtn, closeBtn, sourceEl, bodyEl, copyBtn };
 }
 
 export function measureSize(card: HTMLElement): { width: number; height: number } {

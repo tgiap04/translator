@@ -11,26 +11,146 @@
     <p id="unsupported-banner" class="banner banner-error" hidden></p>
 
     <header class="masthead">
-      <img class="mark" src="icons/icon-128.png" width="42" height="42" alt="">
+      <img class="mark" src="icons/icon-128.png" width="44" height="44" alt="">
       <div class="masthead-text">
         <h1 id="page-title"></h1>
+        <p class="subtitle">Dịch Anh ↔ Việt ngay tại chỗ, rồi ôn lại những từ bạn đã tra.</p>
         <p id="boot" class="subtitle"></p>
       </div>
     </header>
 
-    <main>
+    <main id="app">
+      <!-- ============ On tap ============ -->
+      <section class="card" id="review" aria-labelledby="review-heading">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon card-icon-accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <div>
+              <h2 id="review-heading">Ôn tập</h2>
+              <p id="vocab-count" class="card-sub"></p>
+            </div>
+          </div>
+          <button type="button" id="review-now-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9z"/></svg>
+            <span>Ôn ngay</span>
+          </button>
+        </div>
+
+        <form id="review-form" class="review-form" novalidate>
+          <label class="switch-row">
+            <span class="switch-text">
+              <span class="switch-title">Tự nhắc ôn tập</span>
+              <span class="switch-desc">Tới giờ, một cửa sổ nhỏ hiện ra với vài từ để ôn.</span>
+            </span>
+            <input type="checkbox" id="rv-on" class="switch" role="switch">
+          </label>
+
+          <fieldset id="rv-schedule" class="rv-fields">
+            <div class="field">
+              <span class="field-label" id="rv-mode-label">Khi nào nhắc</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="rv-mode-label">
+                <label><input type="radio" name="rv-mode" value="every"><span>Theo chu kỳ</span></label>
+                <label><input type="radio" name="rv-mode" value="at"><span>Vào giờ cố định</span></label>
+              </div>
+            </div>
+
+            <div class="field" id="rv-every-panel">
+              <span class="field-label" id="rv-every-label">Nhắc mỗi</span>
+              <div class="chip-row" id="rv-every-chips" role="group" aria-labelledby="rv-every-label"></div>
+              <label class="inline-field">
+                <span>hoặc tự đặt</span>
+                <input type="number" id="rv-every" min="5" max="1440" step="1" inputmode="numeric">
+                <span>phút</span>
+              </label>
+            </div>
+
+            <div class="field" id="rv-at-panel">
+              <span class="field-label" id="rv-at-label">Chọn giờ trong ngày</span>
+              <p class="field-help" id="rv-at-summary"></p>
+              <div class="hour-grid" id="rv-hours" role="group" aria-labelledby="rv-at-label"></div>
+              <div class="chip-row" id="rv-extra-times" aria-label="Giờ lẻ đã chọn"></div>
+              <div class="inline-field">
+                <span>Thêm giờ lẻ</span>
+                <input type="time" id="rv-time-input" step="300" aria-label="Giờ lẻ cần thêm">
+                <button type="button" id="rv-time-add" class="btn btn-secondary btn-sm">Thêm</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field-grid">
+            <div class="field">
+              <span class="field-label" id="rv-n-label">Số từ mỗi lượt</span>
+              <div class="stepper" role="group" aria-labelledby="rv-n-label">
+                <button type="button" class="stepper-btn" id="rv-n-dec" aria-label="Bớt một từ">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                </button>
+                <input type="number" id="rv-n" min="1" max="50" step="1" inputmode="numeric" aria-labelledby="rv-n-label">
+                <button type="button" class="stepper-btn" id="rv-n-inc" aria-label="Thêm một từ">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="rv-snooze-label">Lựa chọn "Nhắc lại sau"</span>
+              <div class="chip-row" id="rv-snooze-chips" role="group" aria-labelledby="rv-snooze-label"></div>
+            </div>
+          </div>
+
+          <p id="rv-status" class="rv-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- ============ So tu ============ -->
+      <section class="card" id="vocab" aria-labelledby="vocab-heading">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon card-icon-ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </span>
+            <div>
+              <h2 id="vocab-heading">Sổ từ</h2>
+              <p class="card-sub">Từ bạn tra hoặc bấm ★ trên tooltip.</p>
+            </div>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="vocab-search" placeholder="Tìm từ hoặc nghĩa…" aria-label="Tìm trong sổ từ">
+          </div>
+        </div>
+        <ul id="vocab-list" class="vocab-list"></ul>
+        <p id="vocab-more" class="empty-note"></p>
+      </section>
+
+      <!-- ============ Chieu dich ============ -->
       <section class="card" id="pairs" aria-labelledby="pairs-heading">
         <div class="card-head">
-          <h2 id="pairs-heading"></h2>
-          <button type="button" id="add-pair-btn" class="btn btn-primary"></button>
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+            </span>
+            <div>
+              <h2 id="pairs-heading"></h2>
+              <p class="card-sub">Lần đầu dùng, tải gói ngôn ngữ cho từng chiều.</p>
+            </div>
+          </div>
         </div>
         <ul id="pair-list" class="pair-list"></ul>
         <div id="pair-editor"></div>
       </section>
 
+      <!-- ============ Phim tat ============ -->
       <section class="card" id="commands" aria-labelledby="commands-heading">
         <div class="card-head">
-          <h2 id="commands-heading"></h2>
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+            </span>
+            <div>
+              <h2 id="commands-heading"></h2>
+            </div>
+          </div>
           <button type="button" id="open-shortcuts-btn" class="btn btn-secondary"></button>
         </div>
         <p id="commands-intro" class="note"></p>
@@ -56,16 +176,9 @@
         <button type="button" class="btn btn-secondary btn-download"></button>
         <button type="button" class="btn btn-secondary btn-cancel-download" hidden></button>
         <button type="button" class="btn btn-icon btn-edit" title="Sửa">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-          </svg>
-        </button>
-        <button type="button" class="btn btn-icon btn-danger btn-delete" title="Xoá">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
-            <path d="M10 11v6M14 11v6"/>
           </svg>
         </button>
       </div>

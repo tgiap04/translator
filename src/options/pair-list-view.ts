@@ -43,7 +43,6 @@ function appendPlain(target: HTMLElement, text: string, cls?: string): void {
 
 export type PairListCallbacks = {
   onEdit(pair: LangPair): void;
-  onDelete(id: string): void;
 };
 
 export function renderPairList(
@@ -76,49 +75,34 @@ function buildRow(
   const downloadBtn = node.querySelector('.btn-download') as HTMLButtonElement;
   const cancelBtn = node.querySelector('.btn-cancel-download') as HTMLButtonElement;
   const editBtn = node.querySelector('.btn-edit') as HTMLButtonElement;
-  const deleteBtn = node.querySelector('.btn-delete') as HTMLButtonElement;
 
   label.textContent = `${languageName(pair.s)} → ${languageName(pair.t)}`;
 
   // Nut icon chua <svg> san trong template -> KHONG dat textContent (se xoa mat icon).
   editBtn.title = S.editButton;
   editBtn.setAttribute('aria-label', S.editButton);
-  deleteBtn.title = S.deleteButton;
-  deleteBtn.setAttribute('aria-label', S.deleteButton);
   hotkeyEl.textContent = '';
 
-  if (pair.c) {
-    // Cap gan slot lenh: hien CA phim co dinh cua Chrome LAN phim rieng (neu co).
-    // Hai duong dinh tuyen doc lap nhau nen ca hai cung dung duoc.
-    const cmd = commands.find((c) => c.name === COMMAND_NAME_BY_SLOT[pair.c as 1 | 2]);
-    // Chuan hoa qua CUNG mot bo dinh dang, neu khong se hien lan lon
-    // 'Alt+Shift+1' canh '^⇧E' — hai kieu ky hieu khac nhau tren cung mot hang.
-    const canonical = cmd?.shortcut ? fromCommandShortcut(cmd.shortcut) : null;
-    if (canonical) appendKbd(hotkeyEl, canonical);
-    else appendPlain(hotkeyEl, S.captureLocked, 'hotkey-none');
-    // Gan nhan: hai to hop khac nhau tren cung mot hang, khong nhan thi kho phan biet.
-    appendPlain(hotkeyEl, S.hotkeyTagFixed, 'hotkey-tag');
+  // Moi cap deu gan slot lenh: hien CA phim co dinh cua Chrome LAN phim rieng (neu co).
+  // Hai duong dinh tuyen doc lap nhau nen ca hai cung dung duoc.
+  const cmd = pair.c ? commands.find((c) => c.name === COMMAND_NAME_BY_SLOT[pair.c as 1 | 2]) : undefined;
+  // Chuan hoa qua CUNG mot bo dinh dang, neu khong se hien lan lon
+  // 'Alt+Shift+1' canh '^⇧E' — hai kieu ky hieu khac nhau tren cung mot hang.
+  const canonical = cmd?.shortcut ? fromCommandShortcut(cmd.shortcut) : null;
+  if (canonical) appendKbd(hotkeyEl, canonical);
+  else appendPlain(hotkeyEl, S.captureLocked, 'hotkey-none');
+  // Gan nhan: hai to hop khac nhau tren cung mot hang, khong nhan thi kho phan biet.
+  appendPlain(hotkeyEl, S.hotkeyTagFixed, 'hotkey-tag');
 
-    if (pair.k) {
-      appendKbd(hotkeyEl, pair.k);
-      appendPlain(hotkeyEl, S.hotkeyTagCustom, 'hotkey-tag');
-    } else {
-      appendPlain(hotkeyEl, S.extraHotkeyNone, 'hotkey-none');
-    }
-
-    // Sua ĐUOC: doi ngon ngu, va gan them mot to hop rieng.
-    editBtn.addEventListener('click', () => callbacks.onEdit(pair));
-    // Xoa thi KHONG: xoa la bo slot lenh mo coi, khong tao lai duoc tu trong extension.
-    deleteBtn.hidden = true;
+  if (pair.k) {
+    appendKbd(hotkeyEl, pair.k);
+    appendPlain(hotkeyEl, S.hotkeyTagCustom, 'hotkey-tag');
   } else {
-    if (pair.k) appendKbd(hotkeyEl, pair.k);
-    else appendPlain(hotkeyEl, S.captureIdle, 'hotkey-none');
-
-    editBtn.addEventListener('click', () => callbacks.onEdit(pair));
-    deleteBtn.addEventListener('click', () => {
-      if (window.confirm(S.confirmDelete(`${pair.s} → ${pair.t}`))) callbacks.onDelete(pair.id);
-    });
+    appendPlain(hotkeyEl, S.extraHotkeyNone, 'hotkey-none');
   }
+
+  // Chi sua phim rieng — hai chieu vi<->en co dinh, khong doi ngon ngu, khong xoa.
+  editBtn.addEventListener('click', () => callbacks.onEdit(pair));
 
   downloadBtn.textContent = S.downloadButton;
   cancelBtn.textContent = S.cancelDownloadButton;
